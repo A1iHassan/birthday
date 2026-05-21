@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>For Radz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Edu+AU+VIC+WA+NT+Guides:wght@400..700&display=swap"
+        rel="stylesheet">
     <style>
         body {
             background-color: #000;
@@ -175,6 +179,33 @@
             /* Default state is now OPEN */
             transform: translateY(-75%);
             transition: transform 0.5s ease-in-out;
+            overflow: hidden;
+        }
+
+        .paper-text {
+            padding: 6px 8px;
+            font-family: 'Edu AU VIC WA NT Guides', cursive;
+            font-size: 6px;
+            line-height: 1.4;
+            color: #8a6d4b;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out 0.8s;
+            word-wrap: break-word;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .paper-text.large-text {
+            font-size: 18px;
+        }
+
+        .envelope-wrapper.fully-opened .paper-text {
+            opacity: 1;
         }
 
         .front-pocket {
@@ -358,7 +389,7 @@
                             this.scale = 0;
                             this.maxScale = Math.random() * 60 + 20; // 20 to 80
                             this.startTime = Date.now();
-                            this.duration = 7000;
+                            this.duration = 6000;
                             this.alpha = 0.8;
                             this.isDead = false;
                         }
@@ -367,11 +398,11 @@
                             const elapsed = Date.now() - this.startTime;
                             if (elapsed < 0) return; // Stagger logic
 
-                            if (elapsed > 6000) {
+                            if (elapsed > 7000) {
                                 this.isDead = true;
-                            } else if (elapsed > 2500) {
-                                // Fade out during the last second
-                                this.alpha = 0.8 * (1 - (elapsed - 2500) / 1000);
+                            } else if (elapsed > 5000) {
+                                // Fade out during the last 2 seconds
+                                this.alpha = 0.8 * (1 - (elapsed - 5000) / 2000);
                             }
 
                             const t = Math.min(elapsed / this.duration, 1);
@@ -501,6 +532,25 @@
 
                             const paperInsert = document.createElement('div');
                             paperInsert.className = 'paper-insert';
+
+                            // Messages for special envelopes (indices 0, 1, 3, 6)
+                            const messages = {
+                                0: 'Happy birthday Radz, may Allah fill your days with joy and comfort, and push away all difficulties and sadness ... I hope you achieve all that you wish for, and get to all the places you want to get to. I love seeing you smile and wish you never stop smiling',
+                                1: 'You are the strongest, smartest, cutest, most beautiful girl in the world, so don\'t ever let anything else make you feel otherwise.',
+                                3: 'BAKALAAA',
+                                6: '11:11 ... make a wish ❤️'
+                            };
+
+                            if (messages[i]) {
+                                const textDiv = document.createElement('div');
+                                textDiv.className = 'paper-text';
+                                // Envelopes 4 and 7 (indices 3, 6) get 3x bigger font
+                                if (i === 3 || i === 6) {
+                                    textDiv.classList.add('large-text');
+                                }
+                                textDiv.textContent = messages[i];
+                                paperInsert.appendChild(textDiv);
+                            }
 
                             const frontPocket = document.createElement('div');
                             frontPocket.className = 'front-pocket';
