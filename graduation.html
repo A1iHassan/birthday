@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Congrats, Radz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bebas+Neue&family=Caveat:wght@500;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Permanent+Marker&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Rubik+Mono+One&family=Special+Elite&family=UnifrakturMaguntia&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1b1714;
+            --cream: #f5eedf;
+            --paper: #fbf7ee;
+            --kraft: #c69e72;
+            --maroon: #5b1f2c;
+            --wine: #7a2b3a;
+            --gold: #c79a3e;
+            --rose: #e8c6bf;
+            --blush: #f3d9d3;
+            --news: #ebe6db;
+            --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            /* matches the petals of the flower that leads here */
+            background: var(--maroon);
+            color: var(--ink);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            -webkit-user-drag: none;
+            pointer-events: none;
+        }
+
+        svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        /* ---------- scenes ---------- */
+        .scene {
+            position: fixed;
+            inset: 0;
+            visibility: hidden;
+            overflow: hidden;
+        }
+
+        .scene.on {
+            visibility: visible;
+        }
+
+        .sheet {
+            position: absolute;
+            inset: -8%;
+            background-color: var(--bg);
+            background-image: var(--grain);
+        }
+
+        .comp {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: min(100vw, calc(100vh * 9 / 16));
+            height: min(calc(100vw * 16 / 9), 100vh);
+            width: min(100vw, calc(100dvh * 9 / 16));
+            height: min(calc(100vw * 16 / 9), 100dvh);
+            transform: translate(-50%, -50%);
+            container-type: size;
+        }
+
+        /* item = moves in/out, .sw = idle sway, .tl = resting tilt */
+        .it {
+            position: absolute;
+            left: calc(var(--x) * 1%);
+            top: calc(var(--y) * 1%);
+        }
+
+        .it[style*="--w"] {
+            width: calc(var(--w) * 1%);
+        }
+
+        .it[style*="--h"] .sw,
+        .it[style*="--h"] .tl {
+            height: 100%;
+        }
+
+        .it[style*="--h"] {
+            height: calc(var(--h) * 1%);
+        }
+
+        .sw {
+            transform-origin: 50% 100%;
+            animation: sway var(--sd, 7s) ease-in-out var(--sdl, 0s) infinite alternate;
+        }
+
+        .still .sw {
+            animation: none;
+        }
+
+        .scene:not(.on) .sw,
+        .scene:not(.on) .spin {
+            animation-play-state: paused;
+        }
+
+        @keyframes sway {
+            from {
+                transform: rotate(calc(var(--sa, 1.6deg) * -1));
+            }
+
+            to {
+                transform: rotate(var(--sa, 1.6deg));
+            }
+        }
+
+        .tl {
+            transform: rotate(calc(var(--r, 0) * 1deg));
+        }
+
+        .spin {
+            animation: spin var(--st, 48s) linear infinite;
+        }
+
+        .spin.ccw {
+            animation-direction: reverse;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(var(--r0, 0deg));
+            }
+
+            to {
+                transform: rotate(calc(var(--r0, 0deg) + 360deg));
+            }
+        }
+
+        .sh {
+            filter: drop-shadow(0 0.5cqw 0.7cqw rgba(40, 20, 10, .32));
+        }
+
+        .sticker {
+            filter: drop-shadow(0.45cqw 0 0 #fff) drop-shadow(-0.45cqw 0 0 #fff) drop-shadow(0 0.45cqw 0 #fff) drop-shadow(0 -0.45cqw 0 #fff) drop-shadow(0 0.6cqw 0.6cqw rgba(40, 20, 10, .3));
+        }
+
+        /* ---------- paper bits ---------- */
+        .strip {
+            display: inline-block;
+            white-space: nowrap;
+            padding: .28em .6em .3em;
+            line-height: 1;
+            background: var(--pb, var(--paper));
+            color: var(--pc, var(--ink));
+            background-image: var(--grain);
+            background-color: var(--pb, var(--paper));
+        }
+
+        .patch {
+            width: 100%;
+            height: 100%;
+        }
+
+        .check {
+            background: repeating-conic-gradient(var(--c1) 0 25%, var(--c2) 0 50%) 0 0 / 7cqw 7cqw;
+        }
+
+        .plaid {
+            background-color: #b48a3c;
+            background-image:
+                repeating-linear-gradient(0deg, rgba(91, 31, 44, .55) 0 1.4cqw, transparent 1.4cqw 4.2cqw),
+                repeating-linear-gradient(90deg, rgba(91, 31, 44, .45) 0 1.4cqw, transparent 1.4cqw 4.2cqw),
+                repeating-linear-gradient(0deg, rgba(245, 238, 223, .35) 0 .3cqw, transparent .3cqw 2.1cqw),
+                repeating-linear-gradient(90deg, rgba(245, 238, 223, .35) 0 .3cqw, transparent .3cqw 2.1cqw);
+        }
+
+        .sheetpaper {
+            width: 100%;
+            height: 100%;
+            background-color: var(--pb, var(--paper));
+            background-image: var(--grain);
+        }
+
+        .tape {
+            position: absolute;
+            height: 4.6cqw;
+            background:
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, .28) 0 1cqw, transparent 1cqw 2cqw),
+                var(--tc, rgba(199, 154, 62, .72));
+            clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 0, 96% 12%, 100% 22%, 96% 36%, 100% 50%, 96% 64%, 100% 78%, 96% 90%, 100% 100%, 8% 100%, 4% 90%, 0 100%, 3% 70%, 0 50%, 3% 30%);
+            z-index: 2;
+        }
+
+        .tape.ruler {
+            --tc: rgba(245, 238, 223, .9);
+            background:
+                repeating-linear-gradient(90deg, rgba(27, 23, 20, .7) 0 .18cqw, transparent .18cqw 1.6cqw) 0 0 / 100% 35% no-repeat,
+                repeating-linear-gradient(90deg, rgba(27, 23, 20, .8) 0 .22cqw, transparent .22cqw 8cqw) 0 0 / 100% 60% no-repeat,
+                var(--tc);
+        }
+
+        .pola {
+            background: #fffdf8;
+            padding: 3cqw 3cqw 0;
+        }
+
+        .pola figcaption {
+            font: 700 6.4cqw/1 'Caveat', cursive;
+            color: var(--maroon);
+            text-align: center;
+            padding: 2.2cqw 0 2.8cqw;
+        }
+
+        .ransom {
+            white-space: nowrap;
+            line-height: 1;
+        }
+
+        .rl {
+            display: inline-block;
+            padding: .08em .14em .06em;
+            margin: 0 .015em;
+            line-height: 1;
+            vertical-align: middle;
+        }
+
+        .rsp {
+            display: inline-block;
+            width: .28em;
+        }
+
+        .tag {
+            position: relative;
+            padding: .5em .9em .5em 1.6em;
+            clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%);
+        }
+
+        .tag::before {
+            content: "";
+            position: absolute;
+            left: .55em;
+            top: 50%;
+            width: .42em;
+            height: .42em;
+            margin-top: -.21em;
+            border-radius: 50%;
+            background: var(--bgdot, #e8dcc6);
+            box-shadow: inset 0 .05em .1em rgba(0, 0, 0, .35);
+        }
+
+        /* ---------- scene backgrounds ---------- */
+        #s1 .sheet {
+            --bg: var(--kraft);
+        }
+
+        #s2 .sheet {
+            --bg: #f2eee4;
+            background-image:
+                var(--grain),
+                linear-gradient(rgba(60, 100, 140, .22) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(60, 100, 140, .22) 1px, transparent 1px),
+                linear-gradient(rgba(60, 100, 140, .1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(60, 100, 140, .1) 1px, transparent 1px);
+            background-size: auto, 90px 90px, 90px 90px, 18px 18px, 18px 18px;
+        }
+
+        #s3 .sheet {
+            --bg: var(--news);
+            background-image:
+                var(--grain),
+                radial-gradient(ellipse at 20% 30%, rgba(255, 255, 255, .5), transparent 45%),
+                radial-gradient(ellipse at 80% 70%, rgba(120, 100, 70, .12), transparent 50%),
+                linear-gradient(115deg, transparent 48%, rgba(120, 100, 70, .07) 50%, transparent 53%);
+        }
+
+        #s-grow .sheet {
+            --bg: #f3d9a4;
+            background-image:
+                var(--grain),
+                repeating-conic-gradient(from 0deg at 82% 8%, rgba(255, 248, 225, .38) 0 5deg, transparent 5deg 12deg);
+        }
+
+        .growth {
+            height: 100%;
+            border-radius: .6cqw;
+            background-color: #ecc994;
+            background-image:
+                var(--grain),
+                repeating-linear-gradient(0deg, rgba(27, 23, 20, .8) 0 .4cqw, transparent .4cqw 11cqw),
+                repeating-linear-gradient(0deg, rgba(27, 23, 20, .7) 0 .3cqw, transparent .3cqw 2.2cqw),
+                linear-gradient(90deg, rgba(0, 0, 0, .08), rgba(255, 255, 255, .2) 60%, rgba(0, 0, 0, .1));
+            background-size: auto, 62% 100%, 34% 100%, auto;
+            background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+        }
+
+        #s4 .sheet {
+            --bg: var(--rose);
+        }
+
+        .bleed {
+            position: absolute;
+        }
+
+        /* extra scraps for the empty sides of wide screens */
+        .wide {
+            display: none;
+        }
+
+        @media (min-aspect-ratio: 1/1) {
+            .wide {
+                display: block;
+            }
+        }
+
+        .faux {
+            width: 26vh;
+            height: 70vh;
+            background:
+                linear-gradient(#161412, #161412) 0 0 / 100% 2.4vh no-repeat,
+                repeating-linear-gradient(transparent 0 .7vh, rgba(22, 20, 18, .28) .7vh 1.25vh) 0 4vh / 100% 100% no-repeat;
+            opacity: .55;
+        }
+
+        /* ---------- newspaper ---------- */
+        .np {
+            color: #161412;
+        }
+
+        .np-box {
+            border: .45cqw double #161412;
+            outline: .25cqw solid #161412;
+            outline-offset: .5cqw;
+            text-align: center;
+            font: italic 900 2.7cqw/1.15 'Playfair Display', serif;
+            letter-spacing: .06em;
+            padding: .9cqw .4cqw;
+            background: var(--news);
+        }
+
+        .np-title {
+            font: 6.6cqw/1 'UnifrakturMaguntia', serif;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .np-bar {
+            background: #161412;
+            color: var(--news);
+            display: flex;
+            justify-content: space-between;
+            font: italic 700 2.15cqw/1 'Playfair Display', serif;
+            letter-spacing: .1em;
+            padding: 1cqw 1.6cqw;
+            white-space: nowrap;
+        }
+
+        .np-band {
+            background: #161412;
+            color: var(--news);
+            text-align: center;
+            font: italic 700 3.1cqw/1 'Playfair Display', serif;
+            letter-spacing: .12em;
+            padding: 1.6cqw 1cqw;
+            clip-path: polygon(0 0, 100% 0, 98.6% 50%, 100% 100%, 0 100%, 1.4% 50%);
+            white-space: nowrap;
+        }
+
+        .np-col {
+            font: 2.6cqw/1.34 'Old Standard TT', serif;
+            text-align: left;
+            hyphens: auto;
+            border: .25cqw solid #161412;
+            padding: 1.4cqw 1.6cqw;
+            background: var(--news);
+        }
+
+        .np-col h4 {
+            margin: 0 0 .8cqw;
+            font: 700 3.3cqw/1.05 'Playfair Display', serif;
+            text-align: center;
+            letter-spacing: .02em;
+        }
+
+        .np-col p {
+            margin: 0;
+        }
+
+        .np-congrats {
+            font: 4.3cqw/1.05 'Anton', sans-serif;
+            text-align: center;
+            letter-spacing: .04em;
+            border: .25cqw solid #161412;
+            padding: 1.2cqw .6cqw;
+            background: var(--news);
+        }
+
+        .np-photo {
+            border: .25cqw solid #161412;
+            padding: 1cqw;
+            background: var(--news);
+        }
+
+        .np-photo img {
+            filter: grayscale(1) contrast(1.06);
+        }
+
+        .np-photo figcaption {
+            font: italic 2.35cqw/1.25 'Old Standard TT', serif;
+            padding-top: 1cqw;
+            text-align: center;
+        }
+
+        figure {
+            margin: 0;
+        }
+
+        /* ---------- hint ---------- */
+        #hint {
+            position: fixed;
+            left: 50%;
+            bottom: max(10px, 1.6vh);
+            z-index: 1000;
+            pointer-events: none;
+            transform: translateX(-50%);
+            translate: 0 220%;
+        }
+
+        @media (min-aspect-ratio: 1/1) {
+            #hint {
+                left: auto;
+                right: 3vw;
+                bottom: 4vh;
+                transform: none;
+            }
+        }
+
+        #hint span {
+            display: inline-block;
+            font: 700 clamp(16px, 2.4vh, 24px)/1 'Caveat', cursive;
+            color: var(--maroon);
+            background: var(--paper);
+            background-image: var(--grain);
+            padding: .35em .9em .4em;
+            box-shadow: 0 3px 8px rgba(40, 20, 10, .3);
+            transform-origin: 50% 100%;
+            animation: sway 3.2s ease-in-out infinite alternate;
+            --sa: 3deg;
+            white-space: nowrap;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .sw,
+            .spin,
+            #hint span {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- shared paint for the inline svgs -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f3d98b" />
+                <stop offset=".45" stop-color="#c79a3e" />
+                <stop offset=".7" stop-color="#f0d27a" />
+                <stop offset="1" stop-color="#9b7426" />
+            </linearGradient>
+            <linearGradient id="gSilver" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffffff" />
+                <stop offset=".5" stop-color="#a9a9b2" />
+                <stop offset=".75" stop-color="#eeeef2" />
+                <stop offset="1" stop-color="#7c7c86" />
+            </linearGradient>
+            <pattern id="pGlitter" width="6" height="6" patternUnits="userSpaceOnUse">
+                <circle cx="1.5" cy="1.5" r=".9" fill="rgba(255,255,255,.75)" />
+                <circle cx="4.5" cy="4" r=".7" fill="rgba(0,0,0,.18)" />
+            </pattern>
+            <symbol id="star" viewBox="0 0 100 100">
+                <path d="M50 2 L61.8 35.6 L97.6 35.6 L68.9 57.1 L79.4 91.4 L50 70.4 L20.6 91.4 L31.1 57.1 L2.4 35.6 L38.2 35.6 Z" />
+            </symbol>
+            <symbol id="sparkle" viewBox="0 0 100 100">
+                <path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z" />
+            </symbol>
+            <symbol id="heart" viewBox="0 0 100 92">
+                <path d="M50 90 C22 68 2 50 4 28 C6 10 22 2 34 4 C42 5 47 10 50 17 C53 10 58 5 66 4 C78 2 94 10 96 28 C98 50 78 68 50 90 Z" />
+            </symbol>
+            <symbol id="daisy" viewBox="0 0 100 100">
+                <g fill="#fffdf6" stroke="#e2d4bf" stroke-width="1.2">
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(30 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(60 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(90 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(120 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(150 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(180 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(210 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(240 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(270 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(300 50 50)" />
+                    <ellipse cx="50" cy="22" rx="8.5" ry="21" transform="rotate(330 50 50)" />
+                </g>
+                <circle cx="50" cy="50" r="12" fill="#e7b23a" />
+                <g fill="#b47d16">
+                    <circle cx="46" cy="46" r="1.6" />
+                    <circle cx="54" cy="47" r="1.6" />
+                    <circle cx="50" cy="54" r="1.6" />
+                    <circle cx="44" cy="53" r="1.4" />
+                    <circle cx="56" cy="54" r="1.4" />
+                </g>
+            </symbol>
+            <symbol id="sun" viewBox="0 0 100 100">
+                <g fill="#e9a93a">
+                    <polygon points="50,0 55,18 45,18" /><polygon points="50,0 55,18 45,18" transform="rotate(30 50 50)" />
+                    <polygon points="50,0 55,18 45,18" transform="rotate(60 50 50)" /><polygon points="50,0 55,18 45,18" transform="rotate(90 50 50)" />
+                    <polygon points="50,0 55,18 45,18" transform="rotate(120 50 50)" /><polygon points="50,0 55,18 45,18" transform="rotate(150 50 50)" />
+                    <polygon points="50,0 55,18 45,18" transform="rotate(180 50 50)" /><polygon points="50,0 55,18 45,18" transform="rotate(210 50 50)" />
+                    <polygon points="50,0 55,18 45,18" transform="rotate(240 50 50)" /><polygon points="50,0 55,18 45,18" transform="rotate(270 50 50)" />
+                    <polygon points="50,0 55,18 45,18" transform="rotate(300 50 50)" /><polygon points="50,0 55,18 45,18" transform="rotate(330 50 50)" />
+                </g>
+                <circle cx="50" cy="50" r="29" fill="#f6c54a" />
+                <circle cx="50" cy="50" r="29" fill="url(#pGlitter)" />
+                <circle cx="50" cy="50" r="22" fill="none" stroke="#fff3c4" stroke-width="1.6" stroke-dasharray="3 3" />
+            </symbol>
+            <symbol id="cap" viewBox="0 0 120 92">
+                <path d="M28 40 L28 64 Q60 84 92 64 L92 40 L60 54 Z" fill="#2a2830" />
+                <polygon points="60,6 116,28 60,50 4,28" fill="#1c1b1f" />
+                <polygon points="60,10 106,28 60,46 14,28" fill="#26252b" />
+                <circle cx="60" cy="28" r="3" fill="#c79a3e" />
+                <path d="M60 28 L102 38 L102 62" fill="none" stroke="#c79a3e" stroke-width="2.6" stroke-linecap="round" />
+                <path d="M98 60 L106 60 L108 80 L96 80 Z" fill="#c79a3e" />
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- ================= 1 · CONGRATULATIONS ================= -->
+    <section class="scene" id="s1" data-enter="bottom">
+        <div class="sheet">
+            <div class="bleed check" style="--c1:#5b1f2c;--c2:#efe3cc;left:2%;top:12%;width:16vmin;height:34vmin;transform:rotate(-6deg)"></div>
+            <div class="bleed plaid" style="right:3%;top:52%;width:20vmin;height:30vmin;transform:rotate(5deg)"></div>
+            <div class="bleed wide sheetpaper" style="right:calc(50% + 31vh);top:30%;width:30vh;height:40vh;--pb:#f4ead8;transform:rotate(-5deg);box-shadow:0 6px 14px rgba(40,20,10,.25)"></div>
+            <div class="bleed wide" style="right:calc(50% + 31vh);margin-right:13vh;top:24%;width:20vh"><div class="tape" style="position:relative;width:100%;transform:rotate(-9deg)"></div></div>
+            <div class="bleed wide sticker" style="right:calc(50% + 31vh);margin-right:4vh;top:37%;width:22vh;transform:rotate(-14deg)"><svg viewBox="0 0 120 92"><use href="#cap" /></svg></div>
+            <div class="bleed wide" style="right:calc(50% + 31vh);margin-right:18vh;top:56%;width:12vh"><div class="spin" style="--st:50s"><svg viewBox="0 0 100 100"><use href="#daisy" /></svg></div></div>
+            <div class="bleed wide" style="right:calc(50% + 31vh);margin-right:6vh;top:60%;width:9vh"><div class="spin ccw" style="--st:40s"><svg viewBox="0 0 100 100"><use href="#daisy" /></svg></div></div>
+            <div class="bleed wide sticker" style="left:calc(50% + 31vh);margin-left:6vh;top:14%;width:13vh;transform:rotate(14deg)"><svg viewBox="0 0 100 100"><use href="#star" fill="url(#gGold)" /><use href="#star" fill="url(#pGlitter)" /></svg></div>
+            <div class="bleed wide sticker" style="left:calc(50% + 31vh);margin-left:22vh;top:27%;width:8vh;transform:rotate(-10deg)"><svg viewBox="0 0 100 100"><use href="#star" fill="url(#gSilver)" /><use href="#star" fill="url(#pGlitter)" /></svg></div>
+            <div class="bleed wide" style="left:calc(50% + 31vh);margin-left:14vh;top:84%;width:9vh"><svg viewBox="0 0 100 100"><use href="#sparkle" fill="url(#gGold)" /></svg></div>
+        </div>
+        <div class="comp">
+            <div class="it still" style="--x:58;--y:0.5;--w:46;--h:11.5">
+                <div class="sw"><div class="tl sh" style="--r:3"><div class="patch check torn" style="--c1:#5b1f2c;--c2:#efe3cc"></div></div></div>
+            </div>
+            <div class="it still" style="--x:-5;--y:86;--w:42;--h:15">
+                <div class="sw"><div class="tl sh" style="--r:-4"><div class="patch plaid torn"></div></div></div>
+            </div>
+            <div class="it still" style="--x:7;--y:31;--w:86;--h:58.5">
+                <div class="sw"><div class="tl sh" style="--r:-1.5"><div class="sheetpaper torn" style="--pb:#f4ead8"></div></div></div>
+            </div>
+            <div class="it" style="--x:38;--y:29.4;--w:24">
+                <div class="sw"><div class="tl" style="--r:-7"><div class="tape" style="position:relative;width:100%"></div></div></div>
+            </div>
+
+            <div class="it" style="--x:2.5;--y:5.6">
+                <div class="sw" style="--sa:1deg"><div class="tl sh" style="--r:-2.5"><div class="ransom" data-seed="11" style="font-size:7cqw">Congratulations</div></div></div>
+            </div>
+            <div class="it" style="--x:8;--y:15">
+                <div class="sw"><div class="tl sh" style="--r:-2.5"><span class="strip torn" style="font:6.2cqw 'Special Elite',monospace">to the most beautiful</span></div></div>
+            </div>
+            <div class="it" style="--x:9;--y:19.2">
+                <div class="sw" style="--sa:1.1deg"><div class="tl sh" style="--r:2">
+                    <span class="strip torn" style="--pb:var(--maroon);--pc:var(--cream);font:italic 900 14.5cqw 'Playfair Display',serif;padding:.12em .42em .2em">Engineer</span>
+                </div></div>
+            </div>
+
+            <div class="it" style="--x:12;--y:33;--w:76">
+                <div class="sw" style="--sa:.7deg;--sd:9s"><div class="tl sh"><img src="assets/grad/cut-cap.webp" width="832" height="1124" alt="Radz in her graduation cap holding a The End sign"></div></div>
+            </div>
+            <div class="it" style="--x:52;--y:30.4">
+                <div class="sw"><div class="tl" style="--r:-5"><span style="font:700 9cqw/1 'Caveat',cursive;color:var(--ink);white-space:nowrap;text-shadow:0 0 .12em #f4ead8,0 0 .12em #f4ead8">ever known ♡</span></div></div>
+            </div>
+
+            <div class="it" data-roll style="--x:-4;--y:37;--w:29">
+                <div class="tl"><div class="spin" style="--st:36s">
+                    <svg viewBox="0 0 200 200" class="sh">
+                        <defs><path id="ring1" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" /></defs>
+                        <circle cx="100" cy="100" r="97" fill="#5b1f2c" />
+                        <circle cx="100" cy="100" r="89" fill="none" stroke="#c79a3e" stroke-width="2" />
+                        <circle cx="100" cy="100" r="52" fill="#f5eedf" />
+                        <text font-family="Bebas Neue" font-size="30" fill="#f5eedf" letter-spacing="2"><textPath href="#ring1" textLength="448" lengthAdjust="spacing">OFFICIALLY ✦ AN ENGINEER ✦</textPath></text>
+                        <use href="#cap" x="66" y="72" width="68" height="52" />
+                    </svg>
+                </div></div>
+            </div>
+
+            <div class="it" style="--x:82;--y:33.5;--w:14">
+                <div class="sw" style="--sa:4deg"><div class="tl sticker" style="--r:12"><svg viewBox="0 0 100 100"><use href="#star" fill="url(#gGold)" /><use href="#star" fill="url(#pGlitter)" /></svg></div></div>
+            </div>
+            <div class="it" style="--x:87;--y:46;--w:9">
+                <div class="sw" style="--sa:5deg"><div class="tl sticker" style="--r:-14"><svg viewBox="0 0 100 100"><use href="#star" fill="url(#gSilver)" /><use href="#star" fill="url(#pGlitter)" /></svg></div></div>
+            </div>
+            <div class="it" style="--x:5;--y:58;--w:9">
+                <div class="sw" style="--sa:5deg"><div class="tl" style="--r:10"><svg viewBox="0 0 100 100"><use href="#sparkle" fill="url(#gGold)" /></svg></div></div>
+            </div>
+
+            <div class="it" style="--x:41;--y:73.4">
+                <div class="sw"><div class="tl sh" style="--r:-6"><span class="strip torn" style="font:700 6.4cqw 'Caveat',cursive;--pc:var(--maroon)">class of</span></div></div>
+            </div>
+            <div class="it" style="--x:44;--y:78.6">
+                <div class="sw" style="--sa:2.4deg"><div class="tl sh" style="--r:-6"><div class="ransom" data-seed="3" data-tiles="0" style="font-size:16cqw">2</div></div></div>
+            </div>
+            <div class="it" style="--x:56.5;--y:80.6">
+                <div class="sw" style="--sa:2.4deg"><div class="tl sh" style="--r:4"><div class="ransom" data-seed="3" data-tiles="1" style="font-size:16cqw">0</div></div></div>
+            </div>
+            <div class="it" style="--x:68.5;--y:78">
+                <div class="sw" style="--sa:2.4deg"><div class="tl sh" style="--r:-3"><div class="ransom" data-seed="3" data-tiles="2" style="font-size:16cqw">2</div></div></div>
+            </div>
+            <div class="it" style="--x:80.5;--y:80.2">
+                <div class="sw" style="--sa:2.4deg"><div class="tl sh" style="--r:7"><div class="ransom" data-seed="3" data-tiles="3" style="font-size:16cqw">6</div></div></div>
+            </div>
+
+            <div class="it" data-roll style="--x:3;--y:84.5;--w:17">
+                <div class="tl sh"><div class="spin" style="--st:60s"><svg viewBox="0 0 100 100"><use href="#daisy" /></svg></div></div>
+            </div>
+            <div class="it" data-roll style="--x:18;--y:90;--w:11">
+                <div class="tl sh"><div class="spin ccw" style="--st:44s"><svg viewBox="0 0 100 100"><use href="#daisy" /></svg></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 2 · THE HARDSHIPS ================= -->
+    <section class="scene" id="s2" data-enter="right">
+        <div class="sheet">
+            <div class="bleed" style="left:3%;bottom:6%;width:14vmin;transform:rotate(-12deg)"><svg viewBox="0 0 100 100"><use href="#sparkle" fill="url(#gGold)" /></svg></div>
+            <div class="bleed" style="right:4%;top:7%;width:10vmin;transform:rotate(8deg)"><svg viewBox="0 0 100 100"><use href="#sparkle" fill="#5b1f2c" /></svg></div>
+            <div class="bleed wide sh" style="right:calc(50% + 31vh);margin-right:3vh;top:18%;width:30vh"><div class="spin" style="--st:60s"><svg viewBox="0 0 100 100" class="gear" data-teeth="16" data-fill="#5b1f2c"></svg></div></div>
+            <div class="bleed wide" style="right:calc(50% + 31vh);margin-right:6vh;top:62%;width:34vh"><div class="tape ruler" style="position:relative;width:100%;transform:rotate(-12deg)"></div></div>
+            <div class="bleed wide sh" style="left:calc(50% + 31vh);margin-left:6vh;top:24%;width:24vh"><div class="spin" style="--st:44s"><svg viewBox="0 0 100 100" class="gear" data-teeth="12" data-fill="#5b1f2c"></svg></div></div>
+            <div class="bleed wide" style="left:calc(50% + 31vh);margin-left:20vh;top:72%;width:16vh"><div class="spin ccw" style="--st:30s"><svg viewBox="0 0 100 100" class="gear" data-teeth="10" data-fill="#c79a3e"></svg></div></div>
+        </div>
+        <div class="comp">
+            <!-- meshed gears: pitch radius ~43.5% of width, line of centres at 120deg -->
+            <div class="it" data-roll style="--x:66;--y:22;--w:30">
+                <div class="tl sh"><div class="spin" style="--st:40s;--r0:17.14deg"><svg viewBox="0 0 100 100" class="gear" data-teeth="14" data-fill="#c79a3e"></svg></div></div>
+            </div>
+            <div class="it" data-roll style="--x:60.6;--y:35.45;--w:19.29">
+                <div class="tl sh"><div class="spin ccw" style="--st:25.714s;--r0:0deg"><svg viewBox="0 0 100 100" class="gear" data-teeth="9" data-fill="#5b1f2c"></svg></div></div>
+            </div>
+
+            <div class="it" style="--x:5;--y:23.5;--w:54">
+                <div class="sw" style="--sa:1.2deg"><div class="tl sh" style="--r:-3">
+                    <figure class="pola">
+                        <img src="assets/grad/photo-stairs.webp" width="810" height="1080" alt="Radz on the stairs, seen from above">
+                        <figcaption>step by step</figcaption>
+                    </figure>
+                    <div class="tape ruler" style="left:22%;top:-2cqw;width:56%;transform:rotate(-3deg)"></div>
+                </div></div>
+            </div>
+
+            <div class="it" style="--x:50;--y:50">
+                <div class="sw" style="--sa:2deg"><div class="tl sh" style="--r:5">
+                    <div class="sheetpaper torn" style="--pb:#fffdf6;padding:2.4cqw 4cqw 2.8cqw;font:700 6.4cqw/1.4 'Caveat',cursive;color:var(--ink);white-space:nowrap;background-image:var(--grain),repeating-linear-gradient(transparent 0 8.96cqw, rgba(91,31,44,.25) 8.96cqw calc(8.96cqw + 1px));background-position:0 1.4cqw">
+                        late nights ✓<br>exams ✓<br>deadlines ✓<br>the final project ✓
+                    </div>
+                    <div class="tape" style="left:28%;top:-2.2cqw;width:44%;transform:rotate(4deg);--tc:rgba(91,31,44,.45)"></div>
+                </div></div>
+            </div>
+            <div class="it" style="--x:5;--y:3.4">
+                <div class="sw"><div class="tl sh" style="--r:-2"><span class="strip torn" style="font:6.6cqw 'Special Elite',monospace">You made it through</span></div></div>
+            </div>
+            <div class="it" style="--x:3;--y:8.4">
+                <div class="sw" style="--sa:1deg"><div class="tl sh" style="--r:1.5"><span class="strip torn" style="--pb:#d9b98d;font:11cqw 'Anton',sans-serif;letter-spacing:.02em;padding:.16em .4em .2em">ALL THE HARDSHIPS</span></div></div>
+            </div>
+            <div class="it" style="--x:50;--y:16.2">
+                <div class="sw"><div class="tl" style="--r:-4"><span style="font:700 10cqw/1 'Caveat',cursive;color:var(--maroon);white-space:nowrap">that passed,</span></div></div>
+            </div>
+
+            <div class="it" style="--x:4;--y:83.2">
+                <div class="sw"><div class="tl sh" style="--r:-1.5"><span class="strip torn" style="font:6.4cqw 'Special Elite',monospace">never letting</span></div></div>
+            </div>
+            <div class="it" style="--x:7;--y:88.2">
+                <div class="sw" style="--sa:1.2deg"><div class="tl sh" style="--r:2"><span class="strip torn" style="--pb:var(--maroon);--pc:var(--cream);font:10cqw 'Anton',sans-serif;letter-spacing:.04em;padding:.14em .4em .18em">ANYTHING</span></div></div>
+            </div>
+            <div class="it" data-roll style="--x:51;--y:85;--w:20">
+                <div class="tl sticker" style="--r:-8">
+                    <svg viewBox="0 0 100 100">
+                        <polygon points="29.3,0 70.7,0 100,29.3 100,70.7 70.7,100 29.3,100 0,70.7 0,29.3" fill="#b3262e" />
+                        <polygon points="31.4,5 68.6,5 95,31.4 95,68.6 68.6,95 31.4,95 5,68.6 5,31.4" fill="none" stroke="#fff" stroke-width="3" />
+                        <text x="50" y="62" text-anchor="middle" font-family="Anton" font-size="33" fill="#fff" letter-spacing="1">STOP</text>
+                        <path d="M14 18 C40 44 62 64 88 86 M86 14 C60 40 42 60 12 88" fill="none" stroke="#1b1714" stroke-width="4.5" stroke-linecap="round" opacity=".88" />
+                    </svg>
+                </div>
+            </div>
+            <div class="it" style="--x:73;--y:88">
+                <div class="sw" style="--sa:3deg"><div class="tl" style="--r:-6"><span style="font:700 12cqw/1 'Caveat',cursive;color:var(--ink);white-space:nowrap">you.</span></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 3 · GROWING UP ================= -->
+    <section class="scene" id="s-grow" data-enter="bottom">
+        <div class="sheet">
+            <div class="bleed wide" style="right:calc(50% + 31vh);margin-right:8vh;top:16%;width:16vh"><div class="spin" style="--st:40s"><svg viewBox="0 0 100 100"><use href="#sun" /></svg></div></div>
+            <div class="bleed wide sticker" style="right:calc(50% + 31vh);margin-right:4vh;top:58%;width:20vh;transform:rotate(-12deg)"><svg viewBox="0 0 120 92"><use href="#cap" /></svg></div>
+            <div class="bleed wide" style="left:calc(50% + 31vh);margin-left:10vh;top:20%;width:10vh"><svg viewBox="0 0 100 100"><use href="#sparkle" fill="url(#gGold)" /></svg></div>
+            <div class="bleed wide sticker" style="left:calc(50% + 31vh);margin-left:4vh;top:48%;width:13vh;transform:rotate(12deg)"><svg viewBox="0 0 100 100"><use href="#star" fill="url(#gGold)" /><use href="#star" fill="url(#pGlitter)" /></svg></div>
+            <div class="bleed wide" style="left:calc(50% + 31vh);margin-left:18vh;top:70%;width:12vh"><div class="spin ccw" style="--st:46s"><svg viewBox="0 0 100 100"><use href="#daisy" /></svg></div></div>
+        </div>
+        <div class="comp">
+            <div class="it" data-roll style="--x:67;--y:1.2;--w:31">
+                <div class="tl"><div class="spin" style="--st:34s"><svg viewBox="0 0 100 100" class="sh"><use href="#sun" /></svg></div></div>
+            </div>
+
+            <div class="it" style="--x:4;--y:4.2">
+                <div class="sw"><div class="tl sh" style="--r:-3"><span class="strip torn" style="font:6cqw 'Special Elite',monospace">once upon a time,</span></div></div>
+            </div>
+            <div class="it" style="--x:6;--y:9.6">
+                <div class="sw"><div class="tl" style="--r:-2"><span style="font:700 10.5cqw/1 'Caveat',cursive;color:var(--maroon);white-space:nowrap">a little girl</span></div></div>
+            </div>
+            <div class="it" style="--x:14;--y:15.4">
+                <div class="sw" style="--sa:2deg"><div class="tl sh" style="--r:2"><span class="strip torn" style="--pb:#fbf4ea;font:700 6.6cqw 'Caveat',cursive">with the biggest dreams ♡</span></div></div>
+            </div>
+
+            <!-- growth chart between then and now -->
+            <div class="it still" style="--x:43.5;--y:24;--w:11;--h:62">
+                <div class="sw"><div class="tl sh" style="--r:1.5"><div class="growth"></div></div></div>
+            </div>
+
+            <div class="it" style="--x:58;--y:22.5;--w:34">
+                <div class="sw" style="--sa:.8deg;--sd:8s"><div class="tl sh"><img src="assets/grad/cut-full.webp" width="329" height="1019" alt="Radz today, standing tall in her cream suit"></div></div>
+            </div>
+            <div class="it" style="--x:73;--y:78.4">
+                <div class="sw" style="--sa:3deg"><div class="tl sh" style="--r:8"><div class="tag" style="background:var(--maroon);background-image:var(--grain);color:var(--cream);font:700 6.4cqw/1 'Caveat',cursive">now ✦</div></div></div>
+            </div>
+
+            <div class="it" style="--x:7;--y:30.5">
+                <div class="sw" style="--sa:2deg"><div class="tl" style="--r:-6"><span style="font:700 8cqw/1 'Caveat',cursive;color:var(--ink);white-space:nowrap">grew up to be…</span></div></div>
+            </div>
+            <div class="it" style="--x:16;--y:35.5;--w:34">
+                <div class="sw" style="--sa:2deg"><div class="tl">
+                    <svg viewBox="0 0 100 80"><path d="M10 74 C 14 40, 40 16, 86 12" fill="none" stroke="#1b1714" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 5" /><path d="M76 4 L88 12 L77 21" fill="none" stroke="#1b1714" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </div></div>
+            </div>
+
+            <div class="it" style="--x:3;--y:55.5;--w:38">
+                <div class="sw" style="--sa:1.6deg"><div class="tl sh" style="--r:-4"><img src="assets/grad/cut-baby.webp" width="317" height="365" alt="Little Radz laughing with a can of Pringles"></div></div>
+            </div>
+            <div class="it" style="--x:19;--y:52.6;--w:17">
+                <div class="sw" style="--sa:4deg"><div class="tl sticker" style="--r:-14"><svg viewBox="0 0 120 92"><use href="#cap" /></svg></div></div>
+            </div>
+            <div class="it" style="--x:6;--y:79">
+                <div class="sw" style="--sa:3deg"><div class="tl sh" style="--r:-7"><div class="tag" style="background:#d9b98d;background-image:var(--grain);font:700 6.4cqw/1 'Caveat',cursive;color:var(--ink)">then ♡</div></div></div>
+            </div>
+
+            <div class="it" style="--x:4;--y:86">
+                <div class="sw" style="--sa:1.2deg"><div class="tl sh" style="--r:-2"><span class="strip torn" style="--pb:var(--maroon);--pc:var(--cream);font:8cqw 'Anton',sans-serif;letter-spacing:.03em;padding:.14em .4em .18em .6em"><span style="font:700 .85em 'Caveat',cursive;letter-spacing:0">an </span>AMAZING ENGINEER</span></div></div>
+            </div>
+            <div class="it" style="--x:5;--y:92.4">
+                <div class="sw" style="--sa:1.6deg"><div class="tl sh" style="--r:1.5"><span class="strip torn" style="--pb:#fff6dc;--pc:var(--maroon);font:700 6.1cqw 'Caveat',cursive">and the brightest future awaits you ☀</span></div></div>
+            </div>
+            <div class="it" style="--x:88;--y:83.6;--w:8">
+                <div class="sw" style="--sa:5deg"><div class="tl" style="--r:10"><svg viewBox="0 0 100 100"><use href="#sparkle" fill="url(#gGold)" /></svg></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 4 · THE NEWSPAPER ================= -->
+    <section class="scene np" id="s3" data-enter="top">
+        <div class="sheet">
+            <div class="bleed wide faux" style="right:calc(50% + 31vh);margin-right:2vh;top:14%"></div>
+            <div class="bleed wide faux" style="right:calc(50% + 31vh);margin-right:31vh;top:20%;height:58vh"></div>
+            <div class="bleed wide faux" style="left:calc(50% + 31vh);margin-left:2vh;top:14%"></div>
+            <div class="bleed wide faux" style="left:calc(50% + 31vh);margin-left:31vh;top:20%;height:58vh"></div>
+        </div>
+        <div class="comp">
+            <div class="it still" style="--x:3;--y:2.4;--w:20">
+                <div class="sw"><div class="tl"><div class="np-box">BREAKING<br>NEWS</div></div></div>
+            </div>
+            <div class="it still" style="--x:23.5;--y:2.6;--w:53">
+                <div class="sw"><div class="tl"><div class="np-title">The Engineer Times</div></div></div>
+            </div>
+            <div class="it still" style="--x:77;--y:2.4;--w:20">
+                <div class="sw"><div class="tl"><div class="np-box">SPECIAL<br>EDITION</div></div></div>
+            </div>
+            <div class="it still" style="--x:3;--y:8.3;--w:94">
+                <div class="sw"><div class="tl"><div class="np-bar"><span>VOL. 2026 · NO. 1</span><span>GRADUATION CELEBRATION</span><span>OCTOBER 2026</span></div></div></div>
+            </div>
+            <div class="it" style="--x:0;--y:9.9;--w:100">
+                <div class="sw" style="--sa:.6deg"><div class="tl"><div style="font:12cqw/1.1 'Pinyon Script',cursive;text-align:center">Radz</div></div></div>
+            </div>
+            <div class="it" style="--x:0;--y:17.3;--w:100">
+                <div class="sw" style="--sa:.5deg"><div class="tl"><div style="font:19cqw/1 'Anton',sans-serif;text-align:center;letter-spacing:.01em">YOU DID IT!</div></div></div>
+            </div>
+            <div class="it still" style="--x:3;--y:29;--w:94">
+                <div class="sw"><div class="tl"><div class="np-band" style="font-size:2.7cqw">✦ THE MOST BEAUTIFUL ENGINEER · CLASS OF 2026 ✦</div></div></div>
+            </div>
+
+            <div class="it still" style="--x:3;--y:33.2;--w:28">
+                <div class="sw"><div class="tl">
+                    <div class="np-col">
+                        <h4>THE PROJECT</h4>
+                        <p>On Monday, 5 October 2026, she stood before the committee at Sudan University of Science and Technology and defended her graduation project: <i>Waste Control and Monitoring using Long Range Wide Area Network.</i></p>
+                    </div>
+                </div></div>
+            </div>
+
+            <div class="it" style="--x:33;--y:33.2;--w:34">
+                <div class="sw" style="--sa:.8deg"><div class="tl"><figure class="np-photo">
+                    <img src="assets/grad/photo-press.webp" width="900" height="1200" alt="Radz in her cap, surrounded by phones recording her">
+                    <figcaption>The press could not get enough of the new engineer.</figcaption>
+                </figure></div></div>
+            </div>
+
+            <div class="it still" style="--x:69;--y:33.2;--w:28">
+                <div class="sw"><div class="tl">
+                    <div class="np-col">
+                        <h4>WORD ON THE STREET</h4>
+                        <p>Witnesses report she is “not human.” Sources close to the graduate confirm the sign was accurate: she is an engineer.</p>
+                    </div>
+                </div></div>
+            </div>
+            <div class="it still" style="--x:69;--y:52.2;--w:28">
+                <div class="sw"><div class="tl"><div class="np-congrats">CONGRATS!<br>CONGRATS!<br>CONGRATS!</div></div></div>
+            </div>
+
+            <div class="it" style="--x:3;--y:62.6;--w:35">
+                <div class="sw" style="--sa:.8deg"><div class="tl"><figure class="np-photo">
+                    <img src="assets/grad/photo-bouquet.webp" width="900" height="1198" alt="Radz smiling with white roses and her engineer sign">
+                    <figcaption>Pictured: roses, sunglasses, and the brightest smile on campus.</figcaption>
+                </figure></div></div>
+            </div>
+            <div class="it still" style="--x:41;--y:62.6;--w:56">
+                <div class="sw"><div class="tl">
+                    <div style="border-top:.6cqw solid #161412;border-bottom:.25cqw solid #161412;padding:1.8cqw 1cqw 2cqw">
+                        <div style="font:700 2.4cqw/1 'Old Standard TT',serif;letter-spacing:.2em;text-align:center;margin-bottom:1.4cqw">— EXCLUSIVE —</div>
+                        <div style="font:italic 900 4.9cqw/1.12 'Playfair Display',serif;text-align:center">“You are the strongest and softest, smartest and sweetest, toughest and prettiest girl in the world.”</div>
+                    </div>
+                </div></div>
+            </div>
+            <div class="it still" style="--x:41;--y:84.4;--w:56">
+                <div class="sw"><div class="tl"><div class="np-col" style="text-align:center"><b style="font-family:'Playfair Display';letter-spacing:.08em">TODAY’S FORECAST</b><br>Sunny, with a 100% chance of pride.</div></div></div>
+            </div>
+
+            <div class="it" data-roll style="--x:25;--y:60.4;--w:18">
+                <div class="tl" style="--r:-12"><div class="spin" style="--st:50s">
+                    <svg viewBox="0 0 200 200">
+                        <defs><path id="ring3" d="M100,100 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0" /></defs>
+                        <g fill="none" stroke="#b3262e" opacity=".9">
+                            <circle cx="100" cy="100" r="96" stroke-width="5" />
+                            <circle cx="100" cy="100" r="88" stroke-width="2" />
+                            <circle cx="100" cy="100" r="50" stroke-width="3" />
+                        </g>
+                        <text font-family="Anton" font-size="27" fill="#b3262e" opacity=".9" letter-spacing="2"><textPath href="#ring3" textLength="436" lengthAdjust="spacing">CERTIFIED ✦ ENGINEER ✦ 2026 ✦</textPath></text>
+                        <use href="#star" x="72" y="72" width="56" height="56" fill="#b3262e" opacity=".9" />
+                    </svg>
+                </div></div>
+            </div>
+
+            <div class="it still" style="--x:3;--y:92.2;--w:94">
+                <div class="sw"><div class="tl"><div class="np-band">CONGRATULATIONS ON YOUR GRADUATION!</div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 5 · I LOVE YOU ================= -->
+    <section class="scene" id="s4" data-enter="left">
+        <div class="sheet">
+            <div class="bleed" style="left:4%;top:8%;width:12vmin;transform:rotate(-10deg)"><svg viewBox="0 0 100 92"><use href="#heart" fill="none" stroke="#5b1f2c" stroke-width="4" /></svg></div>
+            <div class="bleed" style="right:5%;bottom:10%;width:15vmin;transform:rotate(12deg)"><svg viewBox="0 0 100 92"><use href="#heart" fill="#f3d9d3" /></svg></div>
+            <div class="bleed wide sticker" style="right:calc(50% + 31vh);margin-right:5vh;top:22%;width:24vh;transform:rotate(-12deg)"><svg viewBox="0 0 100 92"><use href="#heart" fill="#5b1f2c" /></svg></div>
+            <div class="bleed wide" style="right:calc(50% + 31vh);margin-right:20vh;top:52%;width:14vh"><div class="spin" style="--st:50s"><svg viewBox="0 0 100 100"><use href="#daisy" /></svg></div></div>
+            <div class="bleed wide" style="right:calc(50% + 31vh);margin-right:6vh;top:66%;width:10vh"><div class="spin ccw" style="--st:38s"><svg viewBox="0 0 100 100"><use href="#daisy" /></svg></div></div>
+            <div class="bleed wide sticker" style="left:calc(50% + 31vh);margin-left:8vh;top:16%;width:16vh;transform:rotate(10deg)"><svg viewBox="0 0 100 92"><use href="#heart" fill="#f3d9d3" /></svg></div>
+            <div class="bleed wide" style="left:calc(50% + 31vh);margin-left:24vh;top:42%;width:9vh"><svg viewBox="0 0 100 100"><use href="#sparkle" fill="url(#gGold)" /></svg></div>
+            <div class="bleed wide" style="left:calc(50% + 31vh);margin-left:5vh;top:58%;width:22vh;transform:rotate(8deg)"><svg viewBox="0 0 100 92"><use href="#heart" fill="none" stroke="#5b1f2c" stroke-width="3" /></svg></div>
+        </div>
+        <div class="comp">
+            <div class="it still" style="--x:3;--y:2;--w:94;--h:19.6">
+                <div class="sw"><div class="tl sh" style="--r:-1.2"><div class="sheetpaper torn" style="--pb:#fbf4ea"></div></div></div>
+            </div>
+            <div class="it" style="--x:12;--y:0.8;--w:20">
+                <div class="sw"><div class="tl" style="--r:-10"><div class="tape" style="position:relative;width:100%;--tc:rgba(181,72,92,.6)"></div></div></div>
+            </div>
+            <div class="it" style="--x:7;--y:5.4">
+                <div class="sw"><div class="tl" style="--r:-1"><span style="font:5.6cqw/1 'Special Elite',monospace;white-space:nowrap">I will always be</span></div></div>
+            </div>
+            <div class="it" style="--x:56;--y:3.9">
+                <div class="sw" style="--sa:1.4deg"><div class="tl sh" style="--r:3"><div class="ransom" data-seed="27" data-pal="love" style="font-size:7.8cqw">proud</div></div></div>
+            </div>
+            <div class="it" style="--x:8;--y:11.4">
+                <div class="sw"><div class="tl" style="--r:-1.5"><span style="font:700 10.4cqw/1 'Caveat',cursive;color:var(--maroon);white-space:nowrap">of the girl you are,</span></div></div>
+            </div>
+
+            <div class="it" style="--x:5;--y:22.4">
+                <div class="sw" style="--sa:2deg"><div class="tl sh" style="--r:-5"><div class="ransom" data-seed="8" data-pal="love" style="font-size:10cqw">2026</div></div></div>
+            </div>
+            <div class="it" style="--x:51;--y:22">
+                <div class="sw" style="--sa:2deg"><div class="tl sh" style="--r:4"><span class="strip torn" style="--pb:var(--blush);--pc:var(--maroon);font:700 8cqw 'Caveat',cursive">I adore you,</span></div></div>
+            </div>
+            <div class="it" style="--x:44;--y:28.6">
+                <div class="sw" style="--sa:2deg"><div class="tl sh" style="--r:-3"><span class="strip torn" style="--pb:#fbf4ea;--pc:var(--ink);font:700 7.6cqw 'Caveat',cursive">I believe in you,</span></div></div>
+            </div>
+
+            <div class="it" style="--x:0;--y:31.5;--w:50">
+                <div class="sw" style="--sa:.8deg;--sd:8.5s"><div class="tl sh" style="--r:-2"><img src="assets/grad/cut-cloud.webp" width="532" height="1025" alt="Radz holding a cloud sign: I am not human, I am an engineer"></div></div>
+            </div>
+            <div class="it" style="--x:49;--y:39.5;--w:46">
+                <div class="sw" style="--sa:1.4deg"><div class="tl sh" style="--r:6"><img src="assets/grad/cut-theend.webp" width="490" height="758" alt="A hand holding a The End, Graduation Class of 2026 sign"></div></div>
+            </div>
+
+            <div class="it" style="--x:87;--y:19;--w:10">
+                <div class="sw" style="--sa:5deg"><div class="tl" style="--r:14"><svg viewBox="0 0 100 92"><use href="#heart" fill="none" stroke="#5b1f2c" stroke-width="5" stroke-linejoin="round" /></svg></div></div>
+            </div>
+            <div class="it" style="--x:41;--y:35.5;--w:8">
+                <div class="sw" style="--sa:5deg"><div class="tl" style="--r:-10"><svg viewBox="0 0 100 100"><use href="#sparkle" fill="url(#gGold)" /></svg></div></div>
+            </div>
+
+            <div class="it" style="--x:23;--y:71;--w:54">
+                <div class="sw" style="--sa:1.6deg;--sd:6.5s"><div class="tl sh" style="--r:-3">
+                    <svg viewBox="0 0 100 92">
+                        <use href="#heart" fill="#5b1f2c" />
+                        <use href="#heart" fill="none" stroke="#c79a3e" stroke-width="1.2" transform="translate(6 5.5) scale(.88)" stroke-dasharray="3 2.4" />
+                        <text x="50" y="44" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="11" fill="#f5eedf">and</text>
+                        <text x="50" y="60" text-anchor="middle" font-family="Pinyon Script" font-size="14" fill="#f5eedf">I love you</text>
+                    </svg>
+                </div></div>
+            </div>
+
+            <div class="it" data-roll style="--x:80;--y:84;--w:17">
+                <div class="tl sh"><div class="spin" style="--st:56s"><svg viewBox="0 0 100 100"><use href="#daisy" /></svg></div></div>
+            </div>
+            <div class="it" data-roll style="--x:3;--y:87;--w:13">
+                <div class="tl sh"><div class="spin ccw" style="--st:42s"><svg viewBox="0 0 100 100"><use href="#daisy" /></svg></div></div>
+            </div>
+        </div>
+    </section>
+
+    <div id="hint"><span>tap to turn the page ✦</span></div>
+
+    <script>
+        const scenes = [...document.querySelectorAll('.scene')];
+        const hint = document.getElementById('hint');
+        const hintText = hint.querySelector('span');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function rng(seed) {
+            return () => {
+                seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+                let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        // ---------- ransom-note letters ----------
+        const palettes = {
+            grad: [
+                ['#111', '#f5eedf', "'Abril Fatface'", 400, 'normal'],
+                ['#f5eedf', '#111', "'Playfair Display'", 900, 'normal'],
+                ['#5b1f2c', '#f5eedf', "'Anton'", 400, 'normal'],
+                ['#c79a3e', '#1b1714', "'Bebas Neue'", 400, 'normal'],
+                ['#fff', '#5b1f2c', "'Special Elite'", 400, 'normal'],
+                ['#e7d3b0', '#111', "'Rubik Mono One'", 400, 'normal'],
+                ['#1b1714', '#c79a3e', "'Playfair Display'", 900, 'italic'],
+                ['#ebe6db', '#222', "'Old Standard TT'", 700, 'normal'],
+            ],
+            love: [
+                ['#5b1f2c', '#f5eedf', "'Abril Fatface'", 400, 'normal'],
+                ['#fbf4ea', '#5b1f2c', "'Playfair Display'", 900, 'italic'],
+                ['#f3d9d3', '#1b1714', "'Anton'", 400, 'normal'],
+                ['#1b1714', '#f3d9d3', "'Bebas Neue'", 400, 'normal'],
+                ['#fff', '#b5485c', "'Rubik Mono One'", 400, 'normal'],
+                ['#c79a3e', '#fff', "'Abril Fatface'", 400, 'normal'],
+            ]
+        };
+        document.querySelectorAll('.ransom').forEach(el => {
+            const r = rng(+el.dataset.seed || 1);
+            const pal = palettes[el.dataset.pal || 'grad'];
+            const only = el.dataset.tiles; // pick a fixed slot so split digits keep their own look
+            el.innerHTML = [...el.textContent].map((ch, i) => {
+                if (ch === ' ') return '<span class="rsp"></span>';
+                const p = pal[only !== undefined ? (+only * 3 + 1) % pal.length : Math.floor(r() * pal.length)];
+                const up = r() < 0.5 ? ch.toUpperCase() : ch.toLowerCase();
+                const rot = (r() - 0.5) * 12;
+                const dy = (r() - 0.5) * 0.12;
+                const sz = 0.86 + r() * 0.26;
+                return `<span class="rl" style="background:${p[0]};color:${p[1]};font-family:${p[2]};font-weight:${p[3]};font-style:${p[4]};font-size:${sz.toFixed(2)}em;transform:translateY(${dy.toFixed(2)}em) rotate(${rot.toFixed(1)}deg)">${up}</span>`;
+            }).join('');
+        });
+
+        // ---------- gears ----------
+        document.querySelectorAll('svg.gear').forEach(svg => {
+            const n = +svg.dataset.teeth, step = Math.PI * 2 / n, ro = 48, rr = 39;
+            const pt = (a, rad) => `${(50 + Math.cos(a) * rad).toFixed(2)},${(50 + Math.sin(a) * rad).toFixed(2)}`;
+            const pts = [];
+            for (let i = 0; i < n; i++) {
+                const b = i * step;
+                pts.push(pt(b - step * .3, rr), pt(b - step * .17, ro), pt(b + step * .17, ro), pt(b + step * .3, rr));
+            }
+            svg.innerHTML = `<polygon points="${pts.join(' ')}" fill="${svg.dataset.fill}"/>
+                <circle cx="50" cy="50" r="27" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>
+                <circle cx="50" cy="50" r="12" fill="#f2eee4"/>
+                <circle cx="50" cy="50" r="12" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`;
+        });
+
+        // ---------- torn paper edges ----------
+        function tear(el, seed) {
+            const r = rng(seed);
+            const w = el.offsetWidth, h = el.offsetHeight;
+            if (!w || !h) return;
+            const comp = el.closest('.comp');
+            const amp = (comp ? comp.offsetWidth : 400) * 0.009;
+            const ax = amp / w * 100, ay = amp / h * 100;
+            const seg = (len) => Math.max(4, Math.round(len / (amp * 2.4)));
+            const p = [];
+            let n = seg(w);
+            for (let i = 0; i <= n; i++) p.push([i / n * 100, r() * ay]);
+            n = seg(h);
+            for (let i = 1; i <= n; i++) p.push([100 - r() * ax, i / n * 100]);
+            n = seg(w);
+            for (let i = n - 1; i >= 0; i--) p.push([i / n * 100, 100 - r() * ay]);
+            n = seg(h);
+            for (let i = n - 1; i >= 1; i--) p.push([r() * ax, i / n * 100]);
+            el.style.clipPath = `polygon(${p.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')})`;
+        }
+
+        // ---------- idle sway: slow, from the bottom, each item on its own clock ----------
+        const sr = rng(99);
+        document.querySelectorAll('.sw').forEach(el => {
+            if (!el.style.getPropertyValue('--sd')) el.style.setProperty('--sd', (5.5 + sr() * 3.5).toFixed(2) + 's');
+            el.style.setProperty('--sdl', (-sr() * 9).toFixed(2) + 's');
+        });
+
+        // ---------- motion ----------
+        const ENTER_EASE = 'cubic-bezier(.2, 1.12, .32, 1)';
+        const EXIT_EASE = 'cubic-bezier(.55, 0, .85, .35)';
+
+        function offscreen(el) {
+            const b = el.getBoundingClientRect();
+            const vw = innerWidth, vh = innerHeight, m = 80;
+            const cx = (b.left + b.right) / 2 / vw, cy = (b.top + b.bottom) / 2 / vh;
+            const d = { left: cx, right: 1 - cx, top: cy * 1.15, bottom: (1 - cy) * 1.15 };
+            const dir = el.dataset.from || Object.keys(d).reduce((a, k) => d[k] < d[a] ? k : a);
+            if (dir === 'left') return [-(b.right + m), 0];
+            if (dir === 'right') return [vw - b.left + m, 0];
+            if (dir === 'top') return [0, -(b.bottom + m)];
+            return [0, vh - b.top + m];
+        }
+
+        function spinFor(el, dx, dy, r) {
+            // circles roll along the path they travel; everything else tumbles a little
+            if (el.hasAttribute('data-roll')) {
+                const w = el.getBoundingClientRect().width || 1;
+                return (dx + dy) / (Math.PI * w) * 360;
+            }
+            return (r() - 0.5) * 36;
+        }
+
+        const items = s => [...s.querySelectorAll('.comp > .it')];
+        const anims = new Map(); // scene -> running animations
+
+        function clearAnims(scene) {
+            (anims.get(scene) || []).forEach(a => a.cancel());
+            anims.set(scene, []);
+        }
+
+        function enter(scene, startDelay) {
+            clearAnims(scene);
+            const list = anims.get(scene);
+            const r = rng(scenes.indexOf(scene) * 31 + 7);
+            const dir = scene.dataset.enter;
+            const vw = innerWidth, vh = innerHeight;
+            const from = {
+                right: `translate(${vw * 1.1}px, 0) rotate(5deg)`,
+                left: `translate(${-vw * 1.1}px, 0) rotate(-5deg)`,
+                top: `translate(0, ${-vh * 1.1}px) rotate(-3deg)`,
+                bottom: `translate(0, ${vh * 1.1}px) rotate(3deg)`
+            }[dir];
+            const k = reduced ? 0.45 : 1;
+            list.push(scene.querySelector('.sheet').animate(
+                [{ transform: from }, { transform: 'none' }],
+                { duration: 1150 * k, delay: startDelay, easing: 'cubic-bezier(.22, .9, .26, 1)', fill: 'backwards' }
+            ));
+            let t = startDelay + 520 * k;
+            items(scene).forEach((el, i) => {
+                const [dx, dy] = offscreen(el);
+                const rot = spinFor(el, dx, dy, r);
+                list.push(el.animate(
+                    [{ transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)` }, { transform: 'none' }],
+                    { duration: (1250 + r() * 450) * k, delay: t + i * 95 * k, easing: el.hasAttribute('data-roll') ? 'cubic-bezier(.25, .8, .3, 1)' : ENTER_EASE, fill: 'backwards' }
+                ));
+            });
+            return Promise.all(list.map(a => a.finished.catch(() => { })));
+        }
+
+        function exit(scene) {
+            clearAnims(scene);
+            const list = anims.get(scene);
+            const r = rng(scenes.indexOf(scene) * 17 + 3);
+            const k = reduced ? 0.45 : 1;
+            items(scene).reverse().forEach((el, i) => {
+                const [dx, dy] = offscreen(el);
+                const rot = spinFor(el, dx, dy, r);
+                list.push(el.animate(
+                    [{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)` }],
+                    { duration: (620 + r() * 220) * k, delay: i * 24 * k, easing: EXIT_EASE, fill: 'forwards' }
+                ));
+            });
+            return Promise.all(list.map(a => a.finished.catch(() => { })));
+        }
+
+        let cur = -1, busy = false, z = 1, hintShown = false;
+
+        function showHint() {
+            hintText.textContent = cur === scenes.length - 1 ? 'tap to start again ↺' : 'tap to turn the page ✦';
+            hint.animate([{ translate: '0 220%' }, { translate: '0 0' }],
+                { duration: 700, easing: ENTER_EASE, fill: 'forwards' });
+            hintShown = true;
+        }
+
+        function hideHint() {
+            if (!hintShown) return;
+            hint.animate([{ translate: '0 0' }, { translate: '0 220%' }],
+                { duration: 350, easing: EXIT_EASE, fill: 'forwards' });
+            hintShown = false;
+        }
+
+        async function go(n) {
+            if (busy || n === cur) return;
+            busy = true;
+            hideHint();
+            const prev = scenes[cur], next = scenes[n];
+            const leaving = prev ? exit(prev) : Promise.resolve();
+            next.style.zIndex = ++z;
+            next.classList.add('on');
+            const arriving = enter(next, prev ? (reduced ? 250 : 620) : 150);
+            await Promise.all([leaving, arriving]);
+            if (prev) {
+                prev.classList.remove('on');
+                clearAnims(prev);
+            }
+            cur = n;
+            busy = false;
+            showHint();
+        }
+
+        const step = d => go((cur + d + scenes.length) % scenes.length);
+
+        let down = null;
+        addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+        addEventListener('pointerup', e => {
+            if (!down) return;
+            const dx = e.clientX - down[0], dy = e.clientY - down[1];
+            down = null;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+            else if (Math.hypot(dx, dy) < 20) step(1);
+        });
+        addEventListener('keydown', e => {
+            if (['ArrowRight', ' ', 'Enter', 'PageDown'].includes(e.key)) { e.preventDefault(); step(1); }
+            if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); step(-1); }
+        });
+
+        // wait for fonts + images so the torn edges and fly-in distances are measured on the final layout
+        const imgs = [...document.images].map(im => im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; }));
+        Promise.race([
+            Promise.all([document.fonts.ready, ...imgs]),
+            new Promise(res => setTimeout(res, 4000))
+        ]).then(() => {
+            document.querySelectorAll('.torn').forEach((el, i) => tear(el, i * 13 + 5));
+            go(0);
+        });
+    </script>
+</body>
+
+</html>

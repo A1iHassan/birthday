@@ -240,6 +240,101 @@
             transform: translateY(-120%);
             transition: transform 1s ease-in-out;
         }
+
+        /* The special flower: blooms in the middle once every letter is out */
+        #special-flower {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: min(44vw, 230px);
+            z-index: 8;
+            /* above the flower canvas, below an opened letter */
+            cursor: pointer;
+            transform: translate(-50%, -50%) scale(0);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #special-flower svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        .sf-sway {
+            transform-origin: 50% 100%;
+            animation: sf-sway 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes sf-sway {
+            from {
+                transform: rotate(-3deg);
+            }
+
+            to {
+                transform: rotate(3deg);
+            }
+        }
+
+        .sf-ring {
+            transform-box: view-box;
+            transform-origin: 100px 110px;
+            animation: sf-spin 40s linear infinite;
+        }
+
+        .sf-ring.inner {
+            animation-duration: 28s;
+            animation-direction: reverse;
+        }
+
+        @keyframes sf-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .sf-twinkle {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: sf-twinkle 2.4s ease-in-out infinite alternate;
+        }
+
+        @keyframes sf-twinkle {
+            from {
+                transform: scale(.55) rotate(0deg);
+            }
+
+            to {
+                transform: scale(1.1) rotate(45deg);
+            }
+        }
+
+        .sf-label {
+            margin-top: 6px;
+            text-align: center;
+            font-family: 'Edu AU VIC WA NT Guides', cursive;
+            font-size: 15px;
+            line-height: 1.3;
+            color: #8a6d4b;
+            white-space: nowrap;
+        }
+
+        .sf-iris {
+            position: fixed;
+            border-radius: 50%;
+            background: #5b1f2c;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .sf-sway,
+            .sf-ring,
+            .sf-twinkle {
+                animation: none;
+            }
+        }
     </style>
 </head>
 
@@ -447,6 +542,90 @@
                         }
                     }
 
+                    // The special flower that leads to the graduation page
+                    function showSpecialFlower() {
+                        const outerPetals = Array.from({ length: 10 }, (_, i) =>
+                            `<path d="M100 110 C78 82 82 50 100 40 C118 50 122 82 100 110 Z" transform="rotate(${i * 36} 100 110)" />`).join('');
+                        const innerPetals = Array.from({ length: 8 }, (_, i) =>
+                            `<path d="M100 110 C87 92 89 70 100 63 C111 70 113 92 100 110 Z" transform="rotate(${i * 45 + 22.5} 100 110)" />`).join('');
+                        const sparkle = (x, y, s, d) =>
+                            `<path class="sf-twinkle" style="animation-delay:${d}s" d="M${x} ${y - s} C${x + s * .15} ${y - s * .15} ${x + s * .15} ${y - s * .15} ${x + s} ${y} C${x + s * .15} ${y + s * .15} ${x + s * .15} ${y + s * .15} ${x} ${y + s} C${x - s * .15} ${y + s * .15} ${x - s * .15} ${y + s * .15} ${x - s} ${y} C${x - s * .15} ${y - s * .15} ${x - s * .15} ${y - s * .15} ${x} ${y - s} Z" fill="#d9ad4a" />`;
+
+                        const wrap = document.createElement('div');
+                        wrap.id = 'special-flower';
+                        wrap.innerHTML = `
+                            <div class="sf-sway">
+                                <svg viewBox="0 0 200 300" aria-label="A special flower">
+                                    <defs>
+                                        <radialGradient id="sfGlow"><stop offset="0" stop-color="#f6dc8e" stop-opacity=".75" /><stop offset="1" stop-color="#f6dc8e" stop-opacity="0" /></radialGradient>
+                                        <linearGradient id="sfOuter" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5b1f2c" /><stop offset=".7" stop-color="#9c3a4f" /><stop offset="1" stop-color="#c9667a" /></linearGradient>
+                                        <linearGradient id="sfInner" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e79aaa" /><stop offset="1" stop-color="#fbe3e6" /></linearGradient>
+                                        <radialGradient id="sfCore" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe9a8" /><stop offset=".6" stop-color="#d9ad4a" /><stop offset="1" stop-color="#a87b22" /></radialGradient>
+                                    </defs>
+                                    <path d="M100 300 C94 252 110 200 100 150" fill="none" stroke="#557f3e" stroke-width="5" stroke-linecap="round" />
+                                    <path d="M98 250 C72 246 58 228 54 212 C76 210 94 226 98 250 Z" fill="#6f9c52" />
+                                    <path d="M103 214 C126 212 142 196 146 180 C124 178 106 192 103 214 Z" fill="#6f9c52" />
+                                    <circle cx="100" cy="110" r="96" fill="url(#sfGlow)" />
+                                    <g class="sf-head">
+                                        <g class="sf-ring" fill="url(#sfOuter)" stroke="#4a1823" stroke-width=".8">${outerPetals}</g>
+                                        <g class="sf-ring inner" fill="url(#sfInner)" stroke="#c97a8a" stroke-width=".6">${innerPetals}</g>
+                                        <circle cx="100" cy="110" r="16" fill="url(#sfCore)" />
+                                        <g fill="#a87b22"><circle cx="95" cy="106" r="1.6" /><circle cx="104" cy="104" r="1.6" /><circle cx="106" cy="113" r="1.6" /><circle cx="97" cy="116" r="1.6" /></g>
+                                        <path d="M86 100 L86 108 Q100 115 114 108 L114 100 L100 106 Z" fill="#2a2830" />
+                                        <polygon points="100,86 124,96 100,106 76,96" fill="#1c1b1f" />
+                                        <path d="M100 96 L118 101 L118 112" fill="none" stroke="#d9ad4a" stroke-width="1.6" stroke-linecap="round" />
+                                        <path d="M116 111 L120 111 L121 118 L115 118 Z" fill="#d9ad4a" />
+                                    </g>
+                                    ${sparkle(30, 46, 9, 0)}${sparkle(176, 70, 7, .8)}${sparkle(160, 168, 8, 1.6)}${sparkle(38, 160, 6, 2.2)}
+                                </svg>
+                            </div>
+                            <div class="sf-label">for the engineer ♡</div>`;
+                        overlay.appendChild(wrap);
+
+                        // Elastic pop-in sampled from the same curve the envelopes use
+                        const popFrames = [];
+                        for (let i = 0; i <= 40; i++) {
+                            popFrames.push({ transform: `translate(-50%, -50%) scale(${elasticOut(i / 40)})` });
+                        }
+                        wrap.animate(popFrames, { duration: 3000, fill: 'forwards' });
+
+                        let leaving = false;
+                        wrap.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (leaving) return;
+                            leaving = true;
+
+                            // The head swells and spins, then a maroon bloom grows from its centre to cover the screen
+                            const head = wrap.querySelector('.sf-head');
+                            const r = head.getBoundingClientRect();
+                            const cx = r.left + r.width / 2;
+                            const cy = r.top + r.height / 2;
+                            head.style.transformBox = 'fill-box';
+                            head.style.transformOrigin = 'center';
+                            head.animate(
+                                [{ transform: 'scale(1) rotate(0deg)' }, { transform: 'scale(2.6) rotate(140deg)' }],
+                                { duration: 1500, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }
+                            );
+
+                            const reach = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+                            const iris = document.createElement('div');
+                            iris.className = 'sf-iris';
+                            Object.assign(iris.style, {
+                                left: `${cx - reach}px`,
+                                top: `${cy - reach}px`,
+                                width: `${reach * 2}px`,
+                                height: `${reach * 2}px`
+                            });
+                            document.body.appendChild(iris);
+                            iris.animate(
+                                [{ transform: 'scale(0)' }, { transform: 'scale(1)' }],
+                                { duration: 1100, delay: 700, easing: 'cubic-bezier(.55, 0, .45, 1)', fill: 'both' }
+                            ).finished.then(() => {
+                                window.location.href = 'graduation.html';
+                            });
+                        });
+                    }
+
                     const flowers = [];
                     const envelopesData = [];
 
@@ -638,6 +817,10 @@
                                 poppedIn: false
                             });
                         }
+
+                        // Once the last letter has finished popping in, the special flower blooms
+                        const lastLetterDone = Math.max(...timeline) * 1000 + 3000;
+                        setTimeout(showSpecialFlower, lastLetterDone + 800);
 
                     }, 800);
                 } else {
